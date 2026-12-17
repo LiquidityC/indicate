@@ -17,50 +17,50 @@
 typedef unsigned char u8;
 
 typedef enum SymbolType {
-    SYMBOL_BOX,
-    SYMBOL_BOX_FILL,
-    SYMBOL_LINE,
+	SYMBOL_BOX,
+	SYMBOL_BOX_FILL,
+	SYMBOL_LINE,
 } SymbolType;
 
 typedef struct Symbol {
-    SymbolType type;
-    SDL_FPoint start;
-    SDL_FPoint end;
-    u8 size;
-    struct {
-        u8 r;
-        u8 g;
-        u8 b;
-        u8 a;
-    } color;
+	SymbolType type;
+	SDL_FPoint start;
+	SDL_FPoint end;
+	u8 size;
+	struct {
+		u8 r;
+		u8 g;
+		u8 b;
+		u8 a;
+	} color;
 } Symbol;
 
 typedef struct UserAction {
-    bool lbutton_down;
-    bool draw_symbol;
-    bool take_screenshot;
-    bool rbutton_press;
-    bool undo;
+	bool lbutton_down;
+	bool draw_symbol;
+	bool take_screenshot;
+	bool rbutton_press;
+	bool undo;
 } UserAction;
 
 typedef struct Context {
-    SDL_Window *window;
-    SDL_Renderer *renderer;
-    SDL_Texture *image;
-    Symbol active_symbol;
-    u8 clipboard_data[CLIPBOARD_SIZE];
-    size_t clipboard_data_len;
-    UserAction action;
-    bool clipboard_data_provider;
-    struct {
-        SymbolType symbol_type;
-        int size;
-    } opt;
-    struct {
-        ImGuiContext *ctx;
-        ImGuiIO *io;
-        float fg_color[3];
-    } imgui;
+	SDL_Window *window;
+	SDL_Renderer *renderer;
+	SDL_Texture *image;
+	Symbol active_symbol;
+	u8 clipboard_data[CLIPBOARD_SIZE];
+	size_t clipboard_data_len;
+	UserAction action;
+	bool clipboard_data_provider;
+	struct {
+		SymbolType symbol_type;
+		int size;
+	} opt;
+	struct {
+		ImGuiContext *ctx;
+		ImGuiIO *io;
+		float fg_color[3];
+	} imgui;
 } Context;
 
 #endif  // _CONTEXT_H_
