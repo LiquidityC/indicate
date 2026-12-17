@@ -24,40 +24,81 @@ static bool shutting_down = false;
 
 static const void* read_clipboard_data(void *userdata, const char *mime_type, size_t *size)
 {
-	Context *ctx = userdata;
+	ClipboardPng *png = userdata;
 	void *data = NULL;
 
-	if (ctx->clipboard_data_len == 0) {
-		goto out;
+	*size = 0;
+	if (!mime_type || strcmp(mime_type, "image/png") != 0) {
+		return NULL;
 	}
 
-	if (strcmp(mime_type, "image/png") == 0) {
-		*size = ctx->clipboard_data_len;
-		data = ctx->clipboard_data;
-	}
-
-out:
-	return data;
+	*size = png->size;
+	return png->data;
 }
 
 static void clean_clipboard_data(void *userdata)
 {
-	if (shutting_down) {
-		/* We're shutting down, no need to clean up */
+	ClipboardPng *png = userdata;
+
+	/* Only clean if it isn't this app that is providing the data. Eg. We're
+	 * not actively taking a screenshot */
+	if (!shutting_down && !png->ctx->action.take_screenshot) {
+		symbol_ptr = 0;
+		memset(symbols, 0, sizeof(symbols));
+		png->ctx->clipboard_data_provider = false;
+	}
+
+	SDL_free(png->data);
+	SDL_free(png);
+}
+
+static void copy_surface_to_clipboard(Context *ctx, SDL_Surface *surface)
+{
+	SDL_IOStream *stream = SDL_IOFromDynamicMem();
+	if (!stream) {
 		return;
 	}
 
-	Context *ctx = userdata;
-
-	/* Only clean it it isn't this app that is providing the data. Eg. We're
-	 * not actively taking a screenshot */
-	if (!ctx->action.take_screenshot) {
-		memset(ctx->clipboard_data, 0, sizeof(ctx->clipboard_data));
-		ctx->clipboard_data_len = 0;
-		symbol_ptr = 0;
-		memset(symbols, 0, sizeof(symbols));
-		ctx->clipboard_data_provider = false;
+	if (!IMG_SavePNG_IO(surface, stream, false)) {
+		Err("IMG_SavePNG_IO failed: %s", SDL_GetError());
+		SDL_CloseIO(stream);
+		return;
 	}
+	Sint64 size = SDL_TellIO(stream);
+	SDL_PropertiesID props = SDL_GetIOProperties(stream);
+	void *data = SDL_GetPointerProperty(props, SDL_PROP_IOSTREAM_DYNAMIC_MEMORY_POINTER, NULL);
+
+	if (size <= 0 || (Uint64) size > SIZE_MAX || !data) {
+		SDL_CloseIO(stream);
+		Err("Invalid cliboard PNG buffer");
+		return;
+	}
+
+	ClipboardPng *png = SDL_malloc(sizeof(*png));
+	if (!png) {
+		Err("SDL_malloc failed: %s", SDL_GetError());
+		SDL_CloseIO(stream);
+		return;
+	}
+
+	if (!SDL_SetPointerProperty(props, SDL_PROP_IOSTREAM_DYNAMIC_MEMORY_POINTER, NULL)) {
+		Err("SDL_SetPointerProperty failed: %s", SDL_GetError());
+		SDL_free(png);
+		SDL_CloseIO(stream);
+		return;
+	}
+	SDL_CloseIO(stream);
+
+	*png = (ClipboardPng) { .ctx = ctx, .data = data, .size = (size_t) size };
+
+	if (!SDL_SetClipboardData(read_clipboard_data, clean_clipboard_data, png, mime_types, MIME_TYPES_LEN)) {
+		Err("SDL_SetClipboardData failed: %s", SDL_GetError());
+		SDL_ClearClipboardData();
+		ctx->clipboard_data_provider = false;
+		return;
+	}
+
+	ctx->clipboard_data_provider = true;
 }
 
 static bool read_image_from_clipboard(Context *ctx)
@@ -313,15 +354,11 @@ SDL_AppResult SDL_AppIterate(void *appstate)
 
 	if (ctx->action.take_screenshot) {
 		SDL_Surface *surf = SDL_RenderReadPixels(ctx->renderer, NULL);
-		if (surf != NULL) {
-			SDL_IOStream *stream = SDL_IOFromMem(ctx->clipboard_data, CLIPBOARD_SIZE);
-			IMG_SavePNG_IO(surf, stream, false);
-			ctx->clipboard_data_len = SDL_TellIO(stream);
-			SDL_CloseIO(stream);
+		if (surf == NULL) {
+			Err("SDL_RenderReadPixels: %s", SDL_GetError());
+		} else {
+			copy_surface_to_clipboard(ctx, surf);
 			SDL_DestroySurface(surf);
-
-			ctx->clipboard_data_provider = true;
-			SDL_SetClipboardData(read_clipboard_data, clean_clipboard_data, ctx, mime_types, MIME_TYPES_LEN);
 		}
 
 		/* It's important that the flag is reset after the clipboard has

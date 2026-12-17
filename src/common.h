@@ -1,8 +1,6 @@
 #ifndef _CONTEXT_H_
 #define _CONTEXT_H_
 
-#define CLIPBOARD_SIZE (1024 * 1024)
-
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <stdbool.h>
@@ -48,8 +46,6 @@ typedef struct Context {
 	SDL_Renderer *renderer;
 	SDL_Texture *image;
 	Symbol active_symbol;
-	u8 clipboard_data[CLIPBOARD_SIZE];
-	size_t clipboard_data_len;
 	UserAction action;
 	bool clipboard_data_provider;
 	struct {
@@ -62,6 +58,12 @@ typedef struct Context {
 		float fg_color[3];
 	} imgui;
 } Context;
+
+typedef struct ClipboardPng {
+	Context *ctx;
+	void *data;
+	size_t size;
+} ClipboardPng;
 
 #endif  // _CONTEXT_H_
 
