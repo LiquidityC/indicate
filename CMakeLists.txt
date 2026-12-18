@@ -15,7 +15,7 @@ get_version_from_git()
 # set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 
 if(APPLE)
-    enable_language(OBJC)
+	enable_language(OBJC)
 endif()
 
 set(SDL_STATIC ON)
