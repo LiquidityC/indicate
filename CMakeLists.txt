@@ -25,27 +25,6 @@ add_subdirectory(SDL)
 
 set(BUILD_SHARED_LIBS OFF)
 
-set(SDLIMAGE_PNG ON)
-set(SDLIMAGE_JPG ON)
-set(SDLIMAGE_AVIF OFF)
-set(SDLIMAGE_BMP OFF)
-set(SDLIMAGE_GIF OFF)
-set(SDLIMAGE_JXL OFF)
-set(SDLIMAGE_LBM OFF)
-set(SDLIMAGE_PCX OFF)
-set(SDLIMAGE_PNM OFF)
-set(SDLIMAGE_QOI OFF)
-set(SDLIMAGE_SVG OFF)
-set(SDLIMAGE_TGA OFF)
-set(SDLIMAGE_TIF OFF)
-set(SDLIMAGE_WEBP OFF)
-set(SDLIMAGE_XCF OFF)
-set(SDLIMAGE_XPM OFF)
-set(SDLIMAGE_XV OFF)
-set(SDLIMAGE_STB OFF)
-set(SDLIMAGE_IMAGEIO OFF)
-add_subdirectory(SDL_image)
-
 set(IMGUI_STATIC ON CACHE STRING "Build as a static library" FORCE)
 add_subdirectory(cimgui EXCLUDE_FROM_ALL)
 
@@ -81,7 +60,6 @@ add_executable(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
 	PRIVATE
 	SDL3::SDL3-static
-	SDL3_image::SDL3_image-static
 	cimgui
 	imgui_impl
 )

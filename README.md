@@ -21,13 +21,11 @@ Eg.
 
 ## SDL3 as a submodule
 
-Yes. SDL3 comes with clipboard support for any data type. SDL2 doesn't. SDL3
-has yet to be released so we rely on the master branch of SDL3. That's just how
-it has to be for now.
+Yes. SDL3 comes with clipboard support for any data type. SDL 3.4 also comes
+with PNG support.
 
-## SDL3_image as a submodule
-
-For the same reason as above and to be able to handle more mime-types then `bmp`.
+I prefer to vendor dependencies like this rather than depend on system
+libraries.
 
 ## Mime type?
 

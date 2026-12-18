@@ -2,7 +2,6 @@
 #define _CONTEXT_H_
 
 #include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
 #include <stdbool.h>
 
 #define CIMGUI_DEFINE_ENUMS_AND_STRUCTS

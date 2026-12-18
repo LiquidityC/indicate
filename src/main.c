@@ -59,8 +59,8 @@ static void copy_surface_to_clipboard(Context *ctx, SDL_Surface *surface)
 		return;
 	}
 
-	if (!IMG_SavePNG_IO(surface, stream, false)) {
-		Err("IMG_SavePNG_IO failed: %s", SDL_GetError());
+	if (!SDL_SavePNG_IO(surface, stream, false)) {
+		Err("SDL_SavePNG_IO failed: %s", SDL_GetError());
 		SDL_CloseIO(stream);
 		return;
 	}
@@ -108,6 +108,7 @@ static bool read_image_from_clipboard(Context *ctx)
 	u8 *data = NULL;
 	size_t len = 0;
 	float w, h;
+	SDL_Surface *surface = NULL;
 
 	data = SDL_GetClipboardData("image/png", &len);
 	if (data == NULL) {
@@ -127,9 +128,15 @@ static bool read_image_from_clipboard(Context *ctx)
 		goto out;
 	}
 
-	ctx->image = IMG_LoadTexture_IO(ctx->renderer, stream, true);
+	// We only handle PNG so this should be fine...
+	surface = SDL_LoadPNG_IO(stream, true);
+	if (!surface) {
+		Err("SDL_LoadPNG_IO failed: %s", SDL_GetError());
+		goto out;
+	}
+	ctx->image = SDL_CreateTextureFromSurface(ctx->renderer, surface);
 	if (ctx->image == NULL) {
-		Err("IMG_LoadTexture_IO failed: %s", SDL_GetError());
+		Err("SDL_CreateTextureFromSurface failed: %s", SDL_GetError());
 		goto out;
 	}
 
@@ -150,6 +157,9 @@ static bool read_image_from_clipboard(Context *ctx)
 
 	result = true;
 out:
+	if (surface != NULL) {
+		SDL_DestroySurface(surface);
+	}
 	if (data != NULL) {
 		SDL_free(data);
 	}

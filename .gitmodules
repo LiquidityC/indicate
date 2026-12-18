@@ -1,9 +1,6 @@
 [submodule "SDL"]
 	path = SDL
 	url = https://github.com/libsdl-org/SDL
-[submodule "SDL_image"]
-	path = SDL_image
-	url = https://github.com/libsdl-org/SDL_image
 [submodule "cimgui"]
 	path = cimgui
 	url = https://github.com/cimgui/cimgui.git
